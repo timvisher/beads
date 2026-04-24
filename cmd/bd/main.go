@@ -846,6 +846,17 @@ var rootCmd = &cobra.Command{
 			// prefix-based databases like "beads_hq"; see #1669)
 			doltCfg.Database = cfg.GetDoltDatabase()
 
+			// Auto-sanitize embedded-mode database names so dots/hyphens in
+			// metadata.json dolt_database don't hit embeddeddolt's
+			// validIdentifier check (GH#3231).
+			if !doltCfg.ServerMode {
+				resolved, err := resolveEmbeddedDBName(beadsDir, cfg, useReadOnly, doltCfg.Database)
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "warning: failed to auto-sanitize database name %q: %v\n", doltCfg.Database, err)
+				}
+				doltCfg.Database = resolved
+			}
+
 			doltCfg.ServerHost = cfg.GetDoltServerHost()
 			// Use doltserver.DefaultConfig for port resolution (env > port file >
 			// config.yaml). Port 0 is fine here — auto-start will resolve it.
