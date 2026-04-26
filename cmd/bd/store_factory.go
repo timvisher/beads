@@ -73,6 +73,10 @@ func newDoltStoreFromConfig(ctx context.Context, beadsDir string) (storage.DoltS
 	if cfg != nil {
 		database = cfg.GetDoltDatabase()
 	}
+	resolved, err := resolveEmbeddedDBName(beadsDir, cfg, false, database)
+	if err != nil {
+		return nil, fmt.Errorf("auto-sanitize database name %q: %w", database, err)
+	}
 	return embeddeddolt.New(ctx, beadsDir, resolved, "main")
 }
 

@@ -4,18 +4,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"github.com/steveyegge/beads/internal/configfile"
 )
-
-// sanitizeDBName replaces hyphens and dots with underscores for
-// SQL-idiomatic embedded Dolt database names (GH#3231).
-func sanitizeDBName(name string) string {
-	name = strings.ReplaceAll(name, "-", "_")
-	name = strings.ReplaceAll(name, ".", "_")
-	return name
-}
 
 // migrateHyphenatedDB renames a legacy hyphenated database directory and
 // persists the sanitized name to metadata.json so subsequent opens use it.
