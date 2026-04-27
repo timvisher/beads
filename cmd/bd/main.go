@@ -848,11 +848,15 @@ var rootCmd = &cobra.Command{
 
 			// Auto-sanitize embedded-mode database names so dots/hyphens in
 			// metadata.json dolt_database don't hit embeddeddolt's
-			// validIdentifier check (GH#3231).
+			// validIdentifier check (GH#3231). Fatal on read-write because
+			// continuing with the unsanitized name would just produce a
+			// less-helpful "invalid identifier" error a few frames deeper,
+			// or worse, leave the on-disk dir partially migrated.
+			// resolveEmbeddedDBName never errors when readOnly is true.
 			if !doltCfg.ServerMode {
 				resolved, err := resolveEmbeddedDBName(beadsDir, cfg, useReadOnly, doltCfg.Database)
 				if err != nil {
-					fmt.Fprintf(os.Stderr, "warning: failed to auto-sanitize database name %q: %v\n", doltCfg.Database, err)
+					FatalError("auto-sanitize database name %q: %v", doltCfg.Database, err)
 				}
 				doltCfg.Database = resolved
 			}

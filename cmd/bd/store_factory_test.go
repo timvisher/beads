@@ -90,9 +90,9 @@ func TestNewDoltStoreFromConfig_HyphenatedDBName(t *testing.T) {
 	}
 }
 
-// TestMigrateHyphenatedDB_PersistsToMetadata verifies that migrateHyphenatedDB
+// TestMigrateLegacyDBName_PersistsToMetadata verifies that migrateLegacyDBName
 // updates metadata.json with the sanitized database name.
-func TestMigrateHyphenatedDB_PersistsToMetadata(t *testing.T) {
+func TestMigrateLegacyDBName_PersistsToMetadata(t *testing.T) {
 	beadsDir := t.TempDir()
 
 	cfg := &configfile.Config{
@@ -103,8 +103,8 @@ func TestMigrateHyphenatedDB_PersistsToMetadata(t *testing.T) {
 		t.Fatalf("failed to save config: %v", err)
 	}
 
-	if err := migrateHyphenatedDB(beadsDir, cfg, "my-project", "my_project"); err != nil {
-		t.Fatalf("migrateHyphenatedDB failed: %v", err)
+	if err := migrateLegacyDBName(beadsDir, cfg, "my-project", "my_project"); err != nil {
+		t.Fatalf("migrateLegacyDBName failed: %v", err)
 	}
 
 	data, err := os.ReadFile(filepath.Join(beadsDir, "metadata.json"))
@@ -121,9 +121,9 @@ func TestMigrateHyphenatedDB_PersistsToMetadata(t *testing.T) {
 	}
 }
 
-// TestMigrateHyphenatedDB_RenamesDirectory verifies that migrateHyphenatedDB
+// TestMigrateLegacyDBName_RenamesDirectory verifies that migrateLegacyDBName
 // renames the old hyphenated database directory to the sanitized name.
-func TestMigrateHyphenatedDB_RenamesDirectory(t *testing.T) {
+func TestMigrateLegacyDBName_RenamesDirectory(t *testing.T) {
 	beadsDir := t.TempDir()
 
 	dataDir := filepath.Join(beadsDir, "embeddeddolt")
@@ -143,8 +143,8 @@ func TestMigrateHyphenatedDB_RenamesDirectory(t *testing.T) {
 		t.Fatalf("failed to save config: %v", err)
 	}
 
-	if err := migrateHyphenatedDB(beadsDir, cfg, "my-project", "my_project"); err != nil {
-		t.Fatalf("migrateHyphenatedDB failed: %v", err)
+	if err := migrateLegacyDBName(beadsDir, cfg, "my-project", "my_project"); err != nil {
+		t.Fatalf("migrateLegacyDBName failed: %v", err)
 	}
 
 	if _, err := os.Stat(oldDir); !os.IsNotExist(err) {
@@ -155,9 +155,9 @@ func TestMigrateHyphenatedDB_RenamesDirectory(t *testing.T) {
 	}
 }
 
-// TestMigrateHyphenatedDB_CollisionError verifies that migrateHyphenatedDB
+// TestMigrateLegacyDBName_CollisionError verifies that migrateLegacyDBName
 // returns an error when both old and new directories exist (GH#3231).
-func TestMigrateHyphenatedDB_CollisionError(t *testing.T) {
+func TestMigrateLegacyDBName_CollisionError(t *testing.T) {
 	beadsDir := t.TempDir()
 
 	dataDir := filepath.Join(beadsDir, "embeddeddolt")
@@ -176,7 +176,7 @@ func TestMigrateHyphenatedDB_CollisionError(t *testing.T) {
 		t.Fatalf("failed to save config: %v", err)
 	}
 
-	err := migrateHyphenatedDB(beadsDir, cfg, "my-project", "my_project")
+	err := migrateLegacyDBName(beadsDir, cfg, "my-project", "my_project")
 	if err == nil {
 		t.Fatal("expected error when both directories exist, got nil")
 	}
@@ -185,10 +185,10 @@ func TestMigrateHyphenatedDB_CollisionError(t *testing.T) {
 	}
 }
 
-// TestMigrateHyphenatedDB_NoOldDir verifies that migrateHyphenatedDB still
+// TestMigrateLegacyDBName_NoOldDir verifies that migrateLegacyDBName still
 // updates metadata.json even when the old directory doesn't exist (e.g., fresh
 // project where only metadata.json has the bad name).
-func TestMigrateHyphenatedDB_NoOldDir(t *testing.T) {
+func TestMigrateLegacyDBName_NoOldDir(t *testing.T) {
 	beadsDir := t.TempDir()
 
 	cfg := &configfile.Config{DoltDatabase: "my-project"}
@@ -196,8 +196,8 @@ func TestMigrateHyphenatedDB_NoOldDir(t *testing.T) {
 		t.Fatalf("failed to save config: %v", err)
 	}
 
-	if err := migrateHyphenatedDB(beadsDir, cfg, "my-project", "my_project"); err != nil {
-		t.Fatalf("migrateHyphenatedDB failed: %v", err)
+	if err := migrateLegacyDBName(beadsDir, cfg, "my-project", "my_project"); err != nil {
+		t.Fatalf("migrateLegacyDBName failed: %v", err)
 	}
 
 	data, err := os.ReadFile(filepath.Join(beadsDir, "metadata.json"))

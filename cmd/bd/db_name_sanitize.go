@@ -8,17 +8,21 @@ import (
 	"github.com/steveyegge/beads/internal/configfile"
 )
 
-// migrateHyphenatedDB renames a legacy hyphenated database directory and
-// persists the sanitized name to metadata.json so subsequent opens use it.
-// This handles projects initialized before GH#2142 that upgrade to
-// embedded-mode-default builds (GH#3231).
-func migrateHyphenatedDB(beadsDir string, cfg *configfile.Config, oldName, newName string) error {
+// migrateLegacyDBName renames a legacy database directory whose name
+// contained dots or hyphens and persists the sanitized name to
+// metadata.json so subsequent opens use it. This handles projects
+// initialized before GH#2142 that upgrade to embedded-mode-default
+// builds (GH#3231).
+func migrateLegacyDBName(beadsDir string, cfg *configfile.Config, oldName, newName string) error {
 	dataDir := filepath.Join(beadsDir, "embeddeddolt")
 	oldDir := filepath.Join(dataDir, oldName)
 	newDir := filepath.Join(dataDir, newName)
 
 	oldExists := false
-	if info, err := os.Stat(oldDir); err == nil && info.IsDir() {
+	if info, err := os.Stat(oldDir); err == nil {
+		if !info.IsDir() {
+			return fmt.Errorf("auto-migrate: %q exists but is not a directory; remove it manually and retry", oldDir)
+		}
 		oldExists = true
 	}
 
@@ -62,7 +66,7 @@ func resolveEmbeddedDBName(beadsDir string, cfg *configfile.Config, readOnly boo
 		return database, nil
 	}
 	if !readOnly {
-		if err := migrateHyphenatedDB(beadsDir, cfg, database, sanitized); err != nil {
+		if err := migrateLegacyDBName(beadsDir, cfg, database, sanitized); err != nil {
 			return database, err
 		}
 	}

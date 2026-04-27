@@ -75,7 +75,7 @@ func newDoltStoreFromConfig(ctx context.Context, beadsDir string) (storage.DoltS
 	}
 	resolved, err := resolveEmbeddedDBName(beadsDir, cfg, false, database)
 	if err != nil {
-		return nil, fmt.Errorf("auto-sanitize database name %q: %w", database, err)
+		return nil, fmt.Errorf("auto-sanitize database name %q → %q: %w", database, sanitizeDBName(database), err)
 	}
 	return embeddeddolt.New(ctx, beadsDir, resolved, "main")
 }
@@ -95,6 +95,7 @@ func newReadOnlyStoreFromConfig(ctx context.Context, beadsDir string) (storage.D
 	if cfg != nil {
 		database = cfg.GetDoltDatabase()
 	}
+	// resolveEmbeddedDBName never errors when readOnly is true.
 	resolved, _ := resolveEmbeddedDBName(beadsDir, cfg, true, database)
 	return embeddeddolt.New(ctx, beadsDir, resolved, "main")
 }
